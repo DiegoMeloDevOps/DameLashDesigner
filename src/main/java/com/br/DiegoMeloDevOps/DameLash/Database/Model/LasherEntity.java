@@ -1,19 +1,21 @@
 package com.br.DiegoMeloDevOps.DameLash.Database.Model;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
-import org.antlr.v4.runtime.misc.NotNull;
+
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString
+
 
 @Entity
+@Table(name = "lasher")
 public class LasherEntity {
 
     @Id
@@ -21,7 +23,11 @@ public class LasherEntity {
     private Long idLasher;
     @NotBlank
     private String nome;
-    @NotNull
-    private AgendamentosEntity agendamentos;
+
+    @OneToMany(mappedBy = "lasher")
+    private List<AgendamentosEntity> agendamentosList = new ArrayList<>();
+
+    @OneToMany(mappedBy = "lasher")
+    private List<ClientesEntity> clientes;
 
 }
