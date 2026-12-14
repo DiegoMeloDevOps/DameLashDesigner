@@ -25,6 +25,8 @@ public class ClientesEntity {
     private String nome;
     @NotBlank
     private String email;
+    @NotBlank
+    private String telefone;
 
     @OneToMany(mappedBy = "cliente")
     List<AgendamentosEntity> agendamentosList = new ArrayList<>() ;

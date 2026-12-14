@@ -19,6 +19,7 @@ public class ClientesDtosResponse {
     private Long idCliente;
     private String nome;
     private String email;
+    private String telefone;
     private AgendamentosEntity agendamentos;
 
 

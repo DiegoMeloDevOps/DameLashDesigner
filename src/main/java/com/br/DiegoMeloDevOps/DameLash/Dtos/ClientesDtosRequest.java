@@ -18,6 +18,7 @@ public class ClientesDtosRequest {
 
     private String nome;
     private String email;
+    private String telefone;
     private AgendamentosEntity agendamentos;
 
 }
