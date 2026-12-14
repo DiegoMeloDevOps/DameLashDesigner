@@ -4,7 +4,9 @@ package com.br.DiegoMeloDevOps.DameLash.Service;
 import com.br.DiegoMeloDevOps.DameLash.Database.Model.ServicoEntity;
 import com.br.DiegoMeloDevOps.DameLash.Dtos.ServicoDtoRequest;
 import com.br.DiegoMeloDevOps.DameLash.Dtos.ServicoDtoResponse;
-import com.br.DiegoMeloDevOps.DameLash.Repository.ServicoRepository;
+import com.br.DiegoMeloDevOps.DameLash.Database.Repository.ServicoRepository;
+import com.br.DiegoMeloDevOps.DameLash.Exception.BadRequestException;
+import com.br.DiegoMeloDevOps.DameLash.Exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +23,11 @@ public class ServicoService {
 
     // o metodo save precisa de uma entity , entao iremos retornar para o banco de dados a entity
     // porem com os valores do servicoRequest
-    public ServicoEntity criarServico(ServicoDtoRequest servicoDtoRequest){
+    public ServicoEntity criarServico(ServicoDtoRequest servicoDtoRequest) throws BadRequestException{
+
+        if (servicoRepository.existsByNomeServicoIgnoreCase(servicoDtoRequest.getNomeServico())){
+            throw new BadRequestException("Serviço já existe");
+        }
 
         // salvando no banco
         return servicoRepository.save(ServicoEntity.builder()
@@ -46,10 +52,11 @@ public class ServicoService {
 
     }
 
-    public Optional<ServicoDtoResponse> buscaServicoId(Long id){
+    // Buscar por id
+    public Optional<ServicoDtoResponse> buscaServicoId(Long id) throws NotFoundException{
 
         if (!servicoRepository.existsById(id)){
-            throw new RuntimeException("Id não encontrado");
+            throw new NotFoundException("Id não encontrado");
         }
         // fazendo a mudança de entity para ServiceDtoResponse atraves do map
         return servicoRepository.findById(id).map(servicoEntity -> ServicoDtoResponse.builder()
@@ -58,7 +65,42 @@ public class ServicoService {
                 .valorServico(servicoEntity.getValorServico())
                 .build());
     }
+    // deletar servico por id
+    public void deletarServicoId(Long id) throws NotFoundException{
 
+        if (!servicoRepository.existsById(id)){
+            throw new NotFoundException("Id " + id + " não Encontrado");
+        }
+
+        servicoRepository.deleteById(id);
+    }
+
+    //
+    public ServicoDtoResponse atualizarServico( ServicoDtoResponse servicoDtoResponse) throws NotFoundException{
+
+        if (servicoRepository.existsByNomeServicoIgnoreCase(servicoDtoResponse.getNomeServico())){
+            throw new BadRequestException("Serviço Já existe!");
+        }
+
+        // fazendo o objeto entity receber os atributos do serviço que tem aquele id
+        ServicoEntity servicoEntity = servicoRepository.findById(servicoDtoResponse.getIdServico()).orElseThrow(() -> new NotFoundException("Serviço não encontrado!"));
+
+        // depois atualizamos para os campos que desejamos atualizar
+        servicoEntity.setNomeServico(servicoDtoResponse.getNomeServico());
+        servicoEntity.setValorServico(servicoDtoResponse.getValorServico());
+
+        // salvando o os campos atualizados no banco de dados
+        servicoRepository.save(servicoEntity);
+
+        // retornando o serviço com os valores atualizados
+        return ServicoDtoResponse.builder()
+                .idServico(servicoEntity.getIdServico())
+                .nomeServico(servicoEntity.getNomeServico())
+                .valorServico(servicoEntity.getValorServico())
+                .build();
+
+
+    }
 
 
 
