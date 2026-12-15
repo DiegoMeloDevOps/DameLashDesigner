@@ -1,4 +1,31 @@
 package com.br.DiegoMeloDevOps.DameLash.Controller;
 
+import com.br.DiegoMeloDevOps.DameLash.Database.Repository.AgendamentosRepository;
+import com.br.DiegoMeloDevOps.DameLash.Database.Repository.ServicoRepository;
+import com.br.DiegoMeloDevOps.DameLash.Dtos.AgendamentoDtoRequest;
+import com.br.DiegoMeloDevOps.DameLash.Dtos.AgendamentoDtoResponse;
+import com.br.DiegoMeloDevOps.DameLash.Exception.BadRequestException;
+import com.br.DiegoMeloDevOps.DameLash.Exception.NotFoundException;
+import com.br.DiegoMeloDevOps.DameLash.Service.AgendamentosService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+@RequiredArgsConstructor
+@Validated
+
+@RestController
+@RequestMapping("/v1/agendamentos")
 public class AgendamentosController {
+
+    private final AgendamentosService agendamentosService;
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public AgendamentoDtoResponse criarAgendamento (@RequestBody @Valid AgendamentoDtoRequest agendamentoDtoRequest) throws BadRequestException, NotFoundException{
+        return agendamentosService.criarAgendamento(agendamentoDtoRequest);
+    }
+
 }

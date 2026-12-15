@@ -2,6 +2,7 @@ package com.br.DiegoMeloDevOps.DameLash.Database.Model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
@@ -31,6 +32,9 @@ public class ServicoEntity {
     @DecimalMin("0.01")
     private BigDecimal valorServico;
 
+    @NotNull
+    @Min(1)
+    private Integer duracaoMinutos;
 
     @ManyToOne
     @JoinColumn(name = "lasher_id")

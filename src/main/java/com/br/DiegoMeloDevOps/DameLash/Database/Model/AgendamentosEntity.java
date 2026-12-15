@@ -1,6 +1,6 @@
 package com.br.DiegoMeloDevOps.DameLash.Database.Model;
 
-import com.br.DiegoMeloDevOps.DameLash.Enums.StatusServico;
+import com.br.DiegoMeloDevOps.DameLash.Enums.StatusAgendamento;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -34,7 +34,10 @@ public class AgendamentosEntity {
     private BigDecimal valorServico;
 
     @Enumerated(EnumType.STRING)
-    private StatusServico statusServico;
+    private StatusAgendamento statusAgendamento;
+
+    @NotNull
+    private Integer duracaoMinutos;
 
 
 

@@ -16,5 +16,6 @@ public class ServicoDtoResponse {
     private Long idServico;
     private String nomeServico;
     private BigDecimal valorServico;
+    private Integer duracaoMinutos;
 
 }

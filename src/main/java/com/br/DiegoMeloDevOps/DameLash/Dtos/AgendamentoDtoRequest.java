@@ -1,6 +1,5 @@
 package com.br.DiegoMeloDevOps.DameLash.Dtos;
 
-import com.br.DiegoMeloDevOps.DameLash.Enums.StatusServico;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
@@ -17,9 +16,16 @@ import java.time.LocalDateTime;
 
 public class AgendamentoDtoRequest {
 
-    @NotNull
+    @NotNull(message = "O Campo Data não pode ficar vazio!")
     private LocalDateTime dataAgendamento;
-    @NotNull
-    private Enum<StatusServico> tipoAgendamento;
+
+    @NotNull(message = "O Campo IdCliente não pode ficar vazio!")
+    private Long idCliente;
+
+    @NotNull(message = "O Campo IdLasherh não pode ficar vazio!")
+    private Long idLasher;
+
+    @NotNull(message = "O Campo IdServiço não pode ficar vazio!")
+    private Long idServico;
 
 }

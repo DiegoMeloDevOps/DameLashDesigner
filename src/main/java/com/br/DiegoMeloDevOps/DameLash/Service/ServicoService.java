@@ -33,6 +33,7 @@ public class ServicoService {
         return servicoRepository.save(ServicoEntity.builder()
                         .nomeServico(servicoDtoRequest.getNomeServico())
                         .valorServico(servicoDtoRequest.getValorServico())
+                        .duracaoMinutos(servicoDtoRequest.getDuracaoMinutos())
                 .build());
 
     }
@@ -47,6 +48,7 @@ public class ServicoService {
                .idServico(servicoEntity.getIdServico())
                .nomeServico(servicoEntity.getNomeServico())
                .valorServico(servicoEntity.getValorServico())
+                       .duracaoMinutos(servicoEntity.getDuracaoMinutos())
                .build())
                .toList();
 
@@ -63,6 +65,7 @@ public class ServicoService {
                 .idServico(servicoEntity.getIdServico())
                 .nomeServico(servicoEntity.getNomeServico())
                 .valorServico(servicoEntity.getValorServico())
+                .duracaoMinutos(servicoEntity.getDuracaoMinutos())
                 .build());
     }
     // deletar servico por id
@@ -88,6 +91,7 @@ public class ServicoService {
         // depois atualizamos para os campos que desejamos atualizar
         servicoEntity.setNomeServico(servicoDtoResponse.getNomeServico());
         servicoEntity.setValorServico(servicoDtoResponse.getValorServico());
+        servicoEntity.setDuracaoMinutos(servicoDtoResponse.getDuracaoMinutos());
 
         // salvando o os campos atualizados no banco de dados
         servicoRepository.save(servicoEntity);
@@ -97,6 +101,7 @@ public class ServicoService {
                 .idServico(servicoEntity.getIdServico())
                 .nomeServico(servicoEntity.getNomeServico())
                 .valorServico(servicoEntity.getValorServico())
+                .duracaoMinutos(servicoEntity.getDuracaoMinutos())
                 .build();
 
 

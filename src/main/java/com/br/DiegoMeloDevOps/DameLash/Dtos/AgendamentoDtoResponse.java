@@ -1,12 +1,13 @@
 package com.br.DiegoMeloDevOps.DameLash.Dtos;
 
 
-import com.br.DiegoMeloDevOps.DameLash.Enums.StatusServico;
+import com.br.DiegoMeloDevOps.DameLash.Enums.StatusAgendamento;
 
 
 import lombok.*;
 
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Getter
@@ -19,7 +20,21 @@ import java.time.LocalDateTime;
 public class AgendamentoDtoResponse {
 
     private Long idAgendamento;
+
     private LocalDateTime dataAgendamento;
-    private Enum<StatusServico> tipoAgendamento;
+
+    private String nomeServico;
+
+    private BigDecimal valorServico;
+
+    private Integer duracaoMinutos;
+
+    private StatusAgendamento statusAgendamento;
+
+    private Long idCliente;
+
+    private Long idLasher;
+
+    private Long idServico;
 
 }

@@ -1,6 +1,6 @@
 package com.br.DiegoMeloDevOps.DameLash.Enums;
 
-public enum StatusServico {
+public enum StatusAgendamento {
 
     PENDENTE,
     CONFIRMADO,
