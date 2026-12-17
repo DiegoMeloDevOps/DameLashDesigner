@@ -226,9 +226,9 @@ public class AgendamentosService {
         agendamentos.setLasher(lasher);
         agendamentos.setServico(servico);
 
-        agendamentos.setNomeServico(agendamentoDtoResponse.getNomeServico());
-        agendamentos.setValorServico(agendamentoDtoResponse.getValorServico());
-        agendamentos.setDuracaoMinutos(agendamentoDtoResponse.getDuracaoMinutos());
+        agendamentos.setNomeServico(servico.getNomeServico());
+        agendamentos.setValorServico(servico.getValorServico());
+        agendamentos.setDuracaoMinutos(servico.getDuracaoMinutos());
 
         // Atualiza o status caso tenha sido informado
         if (agendamentoDtoResponse.getStatusAgendamento() != null) {
