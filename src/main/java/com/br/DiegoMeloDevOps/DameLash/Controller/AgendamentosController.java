@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 @Validated
 
@@ -22,10 +24,36 @@ public class AgendamentosController {
 
     private final AgendamentosService agendamentosService;
 
+    // criar o agendamento
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AgendamentoDtoResponse criarAgendamento (@RequestBody @Valid AgendamentoDtoRequest agendamentoDtoRequest) throws BadRequestException, NotFoundException{
         return agendamentosService.criarAgendamento(agendamentoDtoRequest);
     }
+
+    // buscar por id o agendamento
+    @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public AgendamentoDtoResponse buscarPorId(@PathVariable @Valid Long id) throws NotFoundException{
+        return agendamentosService.buscarPorId(id);
+    }
+
+    // atualizar todos os campos do agendamento
+    @PutMapping
+    @ResponseStatus(HttpStatus.OK)
+    public AgendamentoDtoResponse atualizarAgendamento(@RequestBody @Valid AgendamentoDtoResponse agendamentoDtoResponse) throws NotFoundException{
+        return agendamentosService.atualizarAgendamento(agendamentoDtoResponse);
+    }
+
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public List<AgendamentoDtoResponse> listarAgendamento() throws NotFoundException{
+        return agendamentosService.listarAgendamentos();
+    }
+
+
+
+
+
 
 }

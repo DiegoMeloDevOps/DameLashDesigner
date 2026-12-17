@@ -1,4 +1,5 @@
 package com.br.DiegoMeloDevOps.DameLash.Database.Model;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
@@ -29,11 +30,10 @@ public class ClientesEntity {
     private String telefone;
 
     @OneToMany(mappedBy = "cliente")
-    List<AgendamentosEntity> agendamentosList = new ArrayList<>() ;
+    @JsonIgnore
+    @Builder.Default
+    private List<AgendamentosEntity> agendamentosList = new ArrayList<>();
 
-    @ManyToOne
-    @JoinColumn(name = "lasher_id")
-    private LasherEntity lasher;
 
 
 

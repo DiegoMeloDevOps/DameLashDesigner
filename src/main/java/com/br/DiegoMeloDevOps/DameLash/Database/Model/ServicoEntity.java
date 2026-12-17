@@ -1,5 +1,6 @@
 package com.br.DiegoMeloDevOps.DameLash.Database.Model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
@@ -41,6 +42,7 @@ public class ServicoEntity {
     private LasherEntity lasher;
 
     @OneToMany(mappedBy = "servico")
+    @JsonIgnore
     @Builder.Default
     private List<AgendamentosEntity> agendamentosList = new ArrayList<>();
 
