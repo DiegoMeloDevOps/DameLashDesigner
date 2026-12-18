@@ -5,6 +5,8 @@ import com.br.DiegoMeloDevOps.DameLash.Database.Model.LasherEntity;
 import com.br.DiegoMeloDevOps.DameLash.Database.Repository.LasherRepository;
 import com.br.DiegoMeloDevOps.DameLash.Dtos.LashDtoRequest;
 import com.br.DiegoMeloDevOps.DameLash.Dtos.LashDtosResponse;
+import com.br.DiegoMeloDevOps.DameLash.Exception.NotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -65,5 +67,56 @@ public class LasherService {
 
 
     }
+
+    @Transactional
+    public LashDtosResponse atualizarLasher(LashDtoRequest lashDtoRequest, Long id) throws NotFoundException{
+
+        LasherEntity lash = lasherRepository.findById(id).orElseThrow(()-> new NotFoundException("Id "+id+" Não Encontrado!"));
+
+        lash.setNome(lashDtoRequest.getNome());
+        lash.setTelefone(lashDtoRequest.getTelefone());
+        lash.setEmail(lashDtoRequest.getEmail());
+        lash.setIdServicos(lashDtoRequest.getIdServicos());
+        lash.setAgendamentosList(lashDtoRequest.getAgendamentos());
+
+        lasherRepository.save(lash);
+
+        return LashDtosResponse.builder()
+                .idLasher(lash.getIdLasher())
+                .nome(lash.getNome())
+                .telefone(lash.getTelefone())
+                .email(lash.getEmail())
+                .idServicos(lash.getIdServicos())
+                .agendamentos(lash.getAgendamentosList())
+                .build();
+
+
+    }
+
+    public LashDtosResponse buscarLashId(Long id) throws NotFoundException{
+
+        LasherEntity lasher = lasherRepository.findById(id).orElseThrow(() -> new NotFoundException("Id "+id+" Não Encontrado!"));
+
+        return LashDtosResponse.builder()
+                .idLasher(id)
+                .nome(lasher.getNome())
+                .telefone(lasher.getTelefone())
+                .email(lasher.getEmail())
+                .idServicos(lasher.getIdServicos())
+                .agendamentos(lasher.getAgendamentosList())
+                .build();
+
+    }
+
+    public void deletarLash(Long id) throws NotFoundException{
+
+        if (!lasherRepository.existsById(id)){
+            throw new NotFoundException("Id "+id+" Não Encontrado!");
+        }
+
+        lasherRepository.deleteById(id);
+
+    }
+
 
 }
