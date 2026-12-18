@@ -272,4 +272,15 @@ public class AgendamentosService {
                 .duracaoMinutos(agendamentosEntity.getDuracaoMinutos())
                 .build()).toList();
     }
+    @Transactional
+    public void deletarAgendamento(Long id) throws NotFoundException{
+
+        if (!agendamentosRepository.existsById(id)){
+            throw new NotFoundException("Id "+id+" Não Encontrado!");
+        }
+
+        agendamentosRepository.deleteById(id);
+
+    }
+
 }

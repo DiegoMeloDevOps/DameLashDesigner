@@ -20,6 +20,7 @@ public class LasherService {
 
     private final LasherRepository lasherRepository;
 
+    @Transactional
     public LashDtosResponse criarLash(LashDtoRequest lashDtoRequest){
 
       LasherEntity lasher = LasherEntity.builder()
