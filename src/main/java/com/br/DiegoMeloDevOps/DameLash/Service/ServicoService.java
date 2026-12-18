@@ -7,6 +7,7 @@ import com.br.DiegoMeloDevOps.DameLash.Dtos.ServicoDtoResponse;
 import com.br.DiegoMeloDevOps.DameLash.Database.Repository.ServicoRepository;
 import com.br.DiegoMeloDevOps.DameLash.Exception.BadRequestException;
 import com.br.DiegoMeloDevOps.DameLash.Exception.NotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,7 @@ public class ServicoService {
 
     // o metodo save precisa de uma entity , entao iremos retornar para o banco de dados a entity
     // porem com os valores do servicoRequest
+    @Transactional
     public ServicoEntity criarServico(ServicoDtoRequest servicoDtoRequest) throws BadRequestException{
 
         if (servicoRepository.existsByNomeServicoIgnoreCase(servicoDtoRequest.getNomeServico())){
@@ -69,6 +71,7 @@ public class ServicoService {
                 .build());
     }
     // deletar servico por id
+    @Transactional
     public void deletarServicoId(Long id) throws NotFoundException{
 
         if (!servicoRepository.existsById(id)){
@@ -78,7 +81,7 @@ public class ServicoService {
         servicoRepository.deleteById(id);
     }
 
-    //
+    @Transactional
     public ServicoDtoResponse atualizarServico( ServicoDtoResponse servicoDtoResponse) throws NotFoundException{
 
         if (servicoRepository.existsByNomeServicoIgnoreCase(servicoDtoResponse.getNomeServico())){

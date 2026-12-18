@@ -32,6 +32,8 @@ public class AgendamentosService {
     private final LasherRepository lasherRepository;
     private final ServicoRepository servicoRepository;
 
+
+    // metodo para impedir que dois agendamentos sejam agendados no mesmo horario ou sobreposto sobre outro horario de agendamento
     private void validarDisponibilidade(
             Long idLasher,
             LocalDateTime novoInicio,
