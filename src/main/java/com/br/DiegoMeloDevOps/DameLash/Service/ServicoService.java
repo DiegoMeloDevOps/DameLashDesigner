@@ -82,19 +82,19 @@ public class ServicoService {
     }
 
     @Transactional
-    public ServicoDtoResponse atualizarServico( ServicoDtoResponse servicoDtoResponse) throws NotFoundException{
+    public ServicoDtoResponse atualizarServico( ServicoDtoRequest servicoDtoRequest,Long id) throws NotFoundException{
 
-        if (servicoRepository.existsByNomeServicoIgnoreCase(servicoDtoResponse.getNomeServico())){
+        if (servicoRepository.existsByNomeServicoIgnoreCase(servicoDtoRequest.getNomeServico())){
             throw new BadRequestException("Serviço Já existe!");
         }
 
         // fazendo o objeto entity receber os atributos do serviço que tem aquele id
-        ServicoEntity servicoEntity = servicoRepository.findById(servicoDtoResponse.getIdServico()).orElseThrow(() -> new NotFoundException("Serviço não encontrado!"));
+        ServicoEntity servicoEntity = servicoRepository.findById(id).orElseThrow(() -> new NotFoundException("Serviço não encontrado!"));
 
         // depois atualizamos para os campos que desejamos atualizar
-        servicoEntity.setNomeServico(servicoDtoResponse.getNomeServico());
-        servicoEntity.setValorServico(servicoDtoResponse.getValorServico());
-        servicoEntity.setDuracaoMinutos(servicoDtoResponse.getDuracaoMinutos());
+        servicoEntity.setNomeServico(servicoDtoRequest.getNomeServico());
+        servicoEntity.setValorServico(servicoDtoRequest.getValorServico());
+        servicoEntity.setDuracaoMinutos(servicoDtoRequest.getDuracaoMinutos());
 
         // salvando o os campos atualizados no banco de dados
         servicoRepository.save(servicoEntity);

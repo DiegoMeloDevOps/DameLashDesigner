@@ -22,37 +22,36 @@ public class ServicoController {
 
     private final ServicoService servicoService;
 
-    // criar
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ServicoEntity criarServico(@Valid @RequestBody ServicoDtoRequest servicoDtoRequest){
         return servicoService.criarServico(servicoDtoRequest);
     }
 
-    // listar
+
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<ServicoDtoResponse> listarServico(){
         return servicoService.listarServico();
     }
-    // recebe do caminho/path a variavel para a busca do servico
+
+
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public Optional<ServicoDtoResponse> buscarServicoId(@PathVariable Long id){
         return servicoService.buscaServicoId(id);
     }
 
-    // deletar
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletarServicoId(@PathVariable Long id) throws NotFoundException{
         servicoService.deletarServicoId(id);
     }
 
-    //atualizar
-    @PutMapping
+    @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.CREATED)
-    public ServicoDtoResponse atualizarServico(@Valid @RequestBody ServicoDtoResponse servicoDtoResponse) throws NotFoundException {
-       return servicoService.atualizarServico(servicoDtoResponse);
+    public ServicoDtoResponse atualizarServico(@Valid @RequestBody ServicoDtoRequest servicoDtoRequest,@PathVariable Long id) throws NotFoundException {
+       return servicoService.atualizarServico(servicoDtoRequest,id);
     }
 }

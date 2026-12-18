@@ -51,6 +51,12 @@ public class AgendamentosController {
         return agendamentosService.listarAgendamentos();
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletarAgendamento(@PathVariable Long id) throws NotFoundException{
+        agendamentosService.deletarAgendamento(id);
+    }
+
 
 
 

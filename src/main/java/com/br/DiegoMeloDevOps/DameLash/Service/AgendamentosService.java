@@ -171,58 +171,55 @@ public class AgendamentosService {
     }
 
     @Transactional
-    public AgendamentoDtoResponse atualizarAgendamento(
-            AgendamentoDtoResponse agendamentoDtoResponse
-    ) throws NotFoundException {
+    public AgendamentoDtoResponse atualizarAgendamento(AgendamentoDtoRequest agendamentoDtoRequest,Long id) throws NotFoundException {
 
         // faz a entity receber os atributos dos agendamentos
-        AgendamentosEntity agendamentos = agendamentosRepository.findById(
-                        agendamentoDtoResponse.getIdAgendamento())
+        AgendamentosEntity agendamentos = agendamentosRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException(
-                        "Id " + agendamentoDtoResponse.getIdAgendamento() + " Não Encontrado!"));
+                        "Id " + id+ " Não Encontrado!"));
 
         // busca cliente
-        ClientesEntity cliente = clientesRepository.findById(agendamentoDtoResponse.getIdCliente())
+        ClientesEntity cliente = clientesRepository.findById(agendamentoDtoRequest.getIdCliente())
                 .orElseThrow(() -> new NotFoundException(
-                        "Id " + agendamentoDtoResponse.getIdCliente() + " Não Encontrado!"));
+                        "Id " + agendamentoDtoRequest.getIdCliente() + " Não Encontrado!"));
 
         // busca Lasher
-        LasherEntity lasher = lasherRepository.findById(agendamentoDtoResponse.getIdLasher())
+        LasherEntity lasher = lasherRepository.findById(agendamentoDtoRequest.getIdLasher())
                 .orElseThrow(() -> new NotFoundException(
-                        "Id " + agendamentoDtoResponse.getIdLasher() + " Não Encontrado!"));
+                        "Id " + agendamentoDtoRequest.getIdLasher() + " Não Encontrado!"));
 
         // busca serviço
-        ServicoEntity servico = servicoRepository.findById(agendamentoDtoResponse.getIdServico())
+        ServicoEntity servico = servicoRepository.findById(agendamentoDtoRequest.getIdServico())
                 .orElseThrow(() -> new NotFoundException(
-                        "Id " + agendamentoDtoResponse.getIdServico() + " Não Encontrado!"));
+                        "Id " + agendamentoDtoRequest.getIdServico() + " Não Encontrado!"));
 
         // verifica se a lasher possui este serviço
         if (!lasherRepository.possuiServico(
-                agendamentoDtoResponse.getIdLasher(),
-                agendamentoDtoResponse.getIdServico())) {
+                agendamentoDtoRequest.getIdLasher(),
+                    agendamentoDtoRequest.getIdServico())) {
             throw new BadRequestException("Lasher não possui este serviço!");
         }
 
         // verifica se a data foi preenchida
-        if (agendamentoDtoResponse.getDataAgendamento() == null) {
+        if (agendamentoDtoRequest.getDataAgendamento() == null) {
             throw new BadRequestException("A data tem que ser preenchida!");
         }
 
         // impede de marcar em data passada
-        if (agendamentoDtoResponse.getDataAgendamento().isBefore(LocalDateTime.now())) {
+        if (agendamentoDtoRequest.getDataAgendamento().isBefore(LocalDateTime.now())) {
             throw new BadRequestException("Não é possivel agendar em Datas passadas!");
         }
 
         // Valida disponibilidade ignorando o próprio agendamento
         validarDisponibilidade(
                 lasher.getIdLasher(),
-                agendamentoDtoResponse.getDataAgendamento(),
+                agendamentoDtoRequest.getDataAgendamento(),
                 servico.getDuracaoMinutos(),
                 agendamentos.getIdAgendamento()
         );
 
         // atualiza os dados do agendamento
-        agendamentos.setDataAgendamento(agendamentoDtoResponse.getDataAgendamento());
+        agendamentos.setDataAgendamento(agendamentoDtoRequest.getDataAgendamento());
         // foi recebido na verificação do findById
         agendamentos.setCliente(cliente);
         agendamentos.setLasher(lasher);
@@ -233,8 +230,8 @@ public class AgendamentosService {
         agendamentos.setDuracaoMinutos(servico.getDuracaoMinutos());
 
         // Atualiza o status caso tenha sido informado
-        if (agendamentoDtoResponse.getStatusAgendamento() != null) {
-            agendamentos.setStatusAgendamento(agendamentoDtoResponse.getStatusAgendamento());
+        if (agendamentos.getStatusAgendamento() != null) {
+            agendamentos.setStatusAgendamento(agendamentos.getStatusAgendamento());
         }
 
         // salva a entity com os dados atualizados no banco

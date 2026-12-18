@@ -41,10 +41,10 @@ public class ClientesController {
         return clientesService.buscarClienteId(id);
     }
 
-    @PutMapping
+    @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.CREATED)
-    public ClientesDtosResponse atualizarCliente(@Valid @RequestBody ClientesDtosResponse clientesDtosResponse) throws NotFoundException{
-        return clientesService.atualizarCliente(clientesDtosResponse);
+    public ClientesDtosResponse atualizarCliente(@Valid @RequestBody ClientesDtosRequest clientesDtosRequest,@PathVariable Long id) throws NotFoundException{
+        return clientesService.atualizarCliente(clientesDtosRequest,id);
     }
 
     @DeleteMapping("/{id}")

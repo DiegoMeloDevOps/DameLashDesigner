@@ -76,28 +76,24 @@ public class ClientesService {
 
     }
     @Transactional
-    public ClientesDtosResponse atualizarCliente(ClientesDtosResponse clientesDtosResponse) throws NotFoundException{
+    public ClientesDtosResponse atualizarCliente(ClientesDtosRequest clientesDtosRequest , Long id) throws NotFoundException{
 
-            ClientesEntity clientesEntity = clientesRepository.findById(clientesDtosResponse.getIdCliente())
-                    // caso não encontrar o Id do cliente Lança a exceção
-                    .orElseThrow(() -> new NotFoundException("Cliente Id "+clientesDtosResponse.getIdCliente()+ " Não encontrado!"));
+            ClientesEntity cliente = clientesRepository.findById(id)
+                    .orElseThrow(()-> new NotFoundException("Id "+id+" Não encontrado!"));
 
-            // mudando os atributos da entity para o dto que veio da requisição
-            clientesEntity.setNome(clientesDtosResponse.getNome());
-            clientesEntity.setEmail(clientesDtosResponse.getEmail());
-            clientesEntity.setTelefone(clientesDtosResponse.getTelefone());
+            cliente.setNome(clientesDtosRequest.getNome());
+            cliente.setEmail(clientesDtosRequest.getEmail());
+            cliente.setTelefone(clientesDtosRequest.getTelefone());
 
-            // salvando as atualização no banco de dados
-            clientesRepository.save(clientesEntity);
+            clientesRepository.save(cliente);
 
-            // retornando o dto com os dados
-            // preferi retornar com o metodo builder em vez do dto do parametro apenas por boas praticas
             return ClientesDtosResponse.builder()
-                    .idCliente(clientesDtosResponse.getIdCliente())
-                    .nome(clientesDtosResponse.getNome())
-                    .email(clientesDtosResponse.getEmail())
-                    .telefone(clientesDtosResponse.getTelefone())
+                    .idCliente(cliente.getIdCliente())
+                    .nome(cliente.getNome())
+                    .email(cliente.getEmail())
+                    .telefone(cliente.getTelefone())
                     .build();
+
 
     }
     @Transactional
