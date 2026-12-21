@@ -42,7 +42,7 @@ public class ClientesController {
     }
 
     @PutMapping("/{id}")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.OK)
     public ClientesDtosResponse atualizarCliente(@Valid @RequestBody ClientesDtosRequest clientesDtosRequest,@PathVariable Long id) throws NotFoundException{
         return clientesService.atualizarCliente(clientesDtosRequest,id);
     }

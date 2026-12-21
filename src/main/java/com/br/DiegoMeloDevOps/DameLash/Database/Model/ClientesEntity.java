@@ -1,6 +1,7 @@
 package com.br.DiegoMeloDevOps.DameLash.Database.Model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
@@ -24,8 +25,14 @@ public class ClientesEntity {
     private Long idCliente;
     @NotBlank
     private String nome;
+
     @NotBlank
+    // o atributo é um email, é para verificar se  o campo segue o formato de endereço correto
+    @Email(message = "Formato de email inválido")
+    // evitar duplicidade de email
+    @Column( nullable = false, unique = true)
     private String email;
+
     @NotBlank
     private String telefone;
 

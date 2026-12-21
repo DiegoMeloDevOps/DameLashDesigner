@@ -37,9 +37,10 @@ public class ServicoEntity {
     @Min(1)
     private Integer duracaoMinutos;
 
-    @ManyToOne
-    @JoinColumn(name = "lasher_id")
-    private LasherEntity lasher;
+    @OneToMany(mappedBy = "servico")
+    @JsonIgnore
+    @Builder.Default
+    private List<LasherEntity> lashers = new ArrayList<>();
 
     @OneToMany(mappedBy = "servico")
     @JsonIgnore

@@ -1,8 +1,10 @@
 package com.br.DiegoMeloDevOps.DameLash.Service;
 
+import com.br.DiegoMeloDevOps.DameLash.Database.Model.ServicoEntity;
 import com.br.DiegoMeloDevOps.DameLash.Database.Model.AgendamentosEntity;
 import com.br.DiegoMeloDevOps.DameLash.Database.Model.LasherEntity;
 import com.br.DiegoMeloDevOps.DameLash.Database.Repository.LasherRepository;
+import com.br.DiegoMeloDevOps.DameLash.Database.Repository.ServicoRepository;
 import com.br.DiegoMeloDevOps.DameLash.Dtos.LashDtoRequest;
 import com.br.DiegoMeloDevOps.DameLash.Dtos.LashDtosResponse;
 import com.br.DiegoMeloDevOps.DameLash.Exception.NotFoundException;
@@ -19,29 +21,33 @@ import java.util.Objects;
 public class LasherService {
 
     private final LasherRepository lasherRepository;
+    private final ServicoRepository servicoRepository;
 
     @Transactional
-    public LashDtosResponse criarLash(LashDtoRequest lashDtoRequest){
+    public LashDtosResponse criarLash(LashDtoRequest request) {
 
-      LasherEntity lasher = LasherEntity.builder()
-                .nome(lashDtoRequest.getNome())
-              .telefone(lashDtoRequest.getTelefone())
-              .email(lashDtoRequest.getEmail())
-              .idServicos(lashDtoRequest.getIdServicos())
-                .agendamentosList(lashDtoRequest.getAgendamentos())
+        ServicoEntity servico = servicoRepository
+                .findById(request.getIdServico())
+                .orElseThrow(() ->
+                        new NotFoundException("Serviço não encontrado!"));
+
+        LasherEntity lasher = LasherEntity.builder()
+                .nome(request.getNome())
+                .telefone(request.getTelefone())
+                .email(request.getEmail())
+                .servico(servico)
                 .build();
 
-        lasherRepository.save(lasher);
+        LasherEntity salvo = lasherRepository.save(lasher);
 
         return LashDtosResponse.builder()
-                .idLasher(lasher.getIdLasher())
-                .nome(lasher.getNome())
-                .telefone(lasher.getTelefone())
-                .email(lasher.getEmail())
-                .idServicos(lasher.getIdServicos())
-                .agendamentos(lasher.getAgendamentosList())
+                .idLasher(salvo.getIdLasher())
+                .nome(salvo.getNome())
+                .telefone(salvo.getTelefone())
+                .email(salvo.getEmail())
+                .idServico(salvo.getServico().getIdServico())
+                .agendamentos(salvo.getAgendamentosList())
                 .build();
-
     }
 
     public List<LashDtosResponse> listarLasher(){
@@ -54,7 +60,7 @@ public class LasherService {
                 .nome(lasherEntity.getNome())
                 .telefone(lasherEntity.getTelefone())
                 .email(lasherEntity.getEmail())
-                .idServicos(lasherEntity.getIdServicos())
+                .idServico(lasherEntity.getServico().getIdServico())
                 .agendamentos(lasherEntity.getAgendamentosList())
                 .clientes(
                         lasherEntity.getAgendamentosList().stream().map(AgendamentosEntity::getCliente)
@@ -70,28 +76,33 @@ public class LasherService {
     }
 
     @Transactional
-    public LashDtosResponse atualizarLasher(LashDtoRequest lashDtoRequest, Long id) throws NotFoundException{
+    public LashDtosResponse atualizarLasher(
+            LashDtoRequest request, Long id) {
 
-        LasherEntity lash = lasherRepository.findById(id).orElseThrow(()-> new NotFoundException("Id "+id+" Não Encontrado!"));
+        LasherEntity lash = lasherRepository.findById(id)
+                .orElseThrow(() ->
+                        new NotFoundException("Lasher não encontrada!"));
 
-        lash.setNome(lashDtoRequest.getNome());
-        lash.setTelefone(lashDtoRequest.getTelefone());
-        lash.setEmail(lashDtoRequest.getEmail());
-        lash.setIdServicos(lashDtoRequest.getIdServicos());
-        lash.setAgendamentosList(lashDtoRequest.getAgendamentos());
+        ServicoEntity servico = servicoRepository
+                .findById(request.getIdServico())
+                .orElseThrow(() ->
+                        new NotFoundException("Serviço não encontrado!"));
 
-        lasherRepository.save(lash);
+        lash.setNome(request.getNome());
+        lash.setTelefone(request.getTelefone());
+        lash.setEmail(request.getEmail());
+        lash.setServico(servico);
+
+        LasherEntity atualizado = lasherRepository.save(lash);
 
         return LashDtosResponse.builder()
-                .idLasher(lash.getIdLasher())
-                .nome(lash.getNome())
-                .telefone(lash.getTelefone())
-                .email(lash.getEmail())
-                .idServicos(lash.getIdServicos())
-                .agendamentos(lash.getAgendamentosList())
+                .idLasher(atualizado.getIdLasher())
+                .nome(atualizado.getNome())
+                .telefone(atualizado.getTelefone())
+                .email(atualizado.getEmail())
+                .idServico(atualizado.getServico().getIdServico())
+                .agendamentos(atualizado.getAgendamentosList())
                 .build();
-
-
     }
 
     public LashDtosResponse buscarLashId(Long id) throws NotFoundException{
@@ -103,7 +114,7 @@ public class LasherService {
                 .nome(lasher.getNome())
                 .telefone(lasher.getTelefone())
                 .email(lasher.getEmail())
-                .idServicos(lasher.getIdServicos())
+                .idServico(lasher.getServico().getIdServico())
                 .agendamentos(lasher.getAgendamentosList())
                 .build();
 

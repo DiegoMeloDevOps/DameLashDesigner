@@ -33,14 +33,9 @@ public class LasherEntity {
     private String telefone;
 
 
-    @ElementCollection
-    @CollectionTable(
-            name = "lasher_servicos",
-            joinColumns = @JoinColumn(name = "lasher_id")
-    )
-    @Column(name = "servico_id")
-    @Builder.Default
-    private List<Long> idServicos = new ArrayList<>();
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "servico_id", nullable = false)
+    private ServicoEntity servico;
 
     @OneToMany(mappedBy = "lasher")
     @JsonIgnore

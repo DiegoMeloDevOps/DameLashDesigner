@@ -39,10 +39,10 @@ public class AgendamentosController {
     }
 
     // atualizar todos os campos do agendamento
-    @PutMapping
+    @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public AgendamentoDtoResponse atualizarAgendamento(@RequestBody @Valid AgendamentoDtoResponse agendamentoDtoResponse) throws NotFoundException{
-        return agendamentosService.atualizarAgendamento(agendamentoDtoResponse);
+    public AgendamentoDtoResponse atualizarAgendamento(@RequestBody @Valid AgendamentoDtoRequest agendamentoDtoRequest, @PathVariable Long id) throws NotFoundException{
+        return agendamentosService.atualizarAgendamento(agendamentoDtoRequest, id);
     }
 
     @GetMapping

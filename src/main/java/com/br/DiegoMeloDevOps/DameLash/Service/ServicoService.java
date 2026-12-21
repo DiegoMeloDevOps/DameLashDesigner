@@ -84,28 +84,29 @@ public class ServicoService {
     @Transactional
     public ServicoDtoResponse atualizarServico( ServicoDtoRequest servicoDtoRequest,Long id) throws NotFoundException{
 
-        if (servicoRepository.existsByNomeServicoIgnoreCase(servicoDtoRequest.getNomeServico())){
-            throw new BadRequestException("Serviço Já existe!");
+        ServicoEntity servico = servicoRepository.findById(id)
+                .orElseThrow(() ->
+                        new NotFoundException("Serviço não encontrado!"));
+
+        if (servicoRepository.existsByNomeServicoIgnoreCaseAndIdServicoNot(
+                servicoDtoRequest.getNomeServico(),id)) {
+
+            throw new BadRequestException("Serviço já existe!");
         }
 
-        // fazendo o objeto entity receber os atributos do serviço que tem aquele id
-        ServicoEntity servicoEntity = servicoRepository.findById(id).orElseThrow(() -> new NotFoundException("Serviço não encontrado!"));
+        servico.setNomeServico(servicoDtoRequest.getNomeServico());
+        servico.setValorServico(servicoDtoRequest.getValorServico());
+        servico.setDuracaoMinutos(servicoDtoRequest.getDuracaoMinutos());
 
-        // depois atualizamos para os campos que desejamos atualizar
-        servicoEntity.setNomeServico(servicoDtoRequest.getNomeServico());
-        servicoEntity.setValorServico(servicoDtoRequest.getValorServico());
-        servicoEntity.setDuracaoMinutos(servicoDtoRequest.getDuracaoMinutos());
+        ServicoEntity atualizado = servicoRepository.save(servico);
 
-        // salvando o os campos atualizados no banco de dados
-        servicoRepository.save(servicoEntity);
-
-        // retornando o serviço com os valores atualizados
         return ServicoDtoResponse.builder()
-                .idServico(servicoEntity.getIdServico())
-                .nomeServico(servicoEntity.getNomeServico())
-                .valorServico(servicoEntity.getValorServico())
-                .duracaoMinutos(servicoEntity.getDuracaoMinutos())
+                .idServico(atualizado.getIdServico())
+                .nomeServico(atualizado.getNomeServico())
+                .valorServico(atualizado.getValorServico())
+                .duracaoMinutos(atualizado.getDuracaoMinutos())
                 .build();
+    }
 
 
     }
@@ -113,4 +114,4 @@ public class ServicoService {
 
 
 
-}
+

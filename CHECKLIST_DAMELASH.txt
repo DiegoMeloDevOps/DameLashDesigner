@@ -1,0 +1,350 @@
+CHECKLIST DAMELASH
+Auditoria funcional e estrutural do backend
+Data da leitura 21/12/2026
+Projeto C:\Users\diego\Downloads\DameLash\DameLash
+
+ESCOPO E LIMITES
+Leitura estática dos arquivos do projeto, incluindo código Java, recursos,
+testes, pom.xml e documentação. Não foram executados build, testes ou banco.
+Nenhum código foi alterado. As conclusões descrevem o código observado.
+Não foi realizada auditoria de segurança. Autenticação, autorização,
+proteção de rotas, senhas e JWT ficam sem avaliação neste relatório.
+Não se presume funcionamento em execução a partir de uma classe existente.
+
+Legenda
+[CONCLUÍDO] Fluxo identificado e coerente na leitura estática.
+[PARCIAL] Há implementação com lacunas de comportamento ou validação.
+[PENDENTE] Comportamento ausente no código examinado.
+[CORREÇÃO NECESSÁRIA] Implementação com inconsistência concreta.
+[NÃO APLICÁVEL] Fora do escopo identificado.
+As contagens finais consideram apenas itens numerados F, uma vez por item.
+Referências de arquivos são relativas a src/main/java/com/br/DiegoMeloDevOps/DameLash,
+exceto quando indicado. Resultados em execução permanecem sem confirmação.
+
+1. VISÃO GERAL DO PROJETO
+O backend organiza clientes, profissionais (lashers), serviços e agendamentos.
+O fluxo de agendamento consulta os três registros relacionados e verifica
+disponibilidade antes de salvar. O código usa Java 17, Spring Boot (parent
+4.2.0 no pom.xml), Spring MVC, Spring Data JPA, Jakarta Validation, Lombok e
+PostgreSQL. As versões efetivamente resolvidas não foram verificadas.
+
+DameLashApplication inicia a aplicação. Controller recebe requisições HTTP,
+Service concentra regras e conversões, Database/Repository fornece acesso
+JPA, Database/Model contém entidades, Dtos contém objetos de entrada e saída,
+Exception e Handler tratam exceções de negócio, Enums contém estados.
+Arquitetura em camadas com API REST e mapeamento manual. Há CRUDs em código,
+com pendências relevantes na edição de agendamentos e no catálogo.
+
+2. BANCO DE DADOS E ENTIDADES
+Database/Model/ClientesEntity.java
+Tabela cliente. idCliente Long com @Id e @GeneratedValue IDENTITY.
+nome, email e telefone String com @NotBlank. agendamentosList é
+@OneToMany(mappedBy="cliente"), inicializada como lista e @JsonIgnore.
+Não há @Email no campo email nem restrição de unicidade declarada.
+O DTO de entrada usa apenas @NotNull. Recomenda-se alinhar validações e
+definir política de unicidade e exclusão de clientes com agendamentos.
+
+Database/Model/LasherEntity.java
+Tabela lasher. idLasher Long IDENTITY, nome, email e telefone String.
+Os três textos têm @NotBlank e email tem @Email. idServicos é List<Long>
+com @ElementCollection, @CollectionTable lasher_servicos e coluna
+servico_id. agendamentosList usa @OneToMany(mappedBy="lasher") e @JsonIgnore.
+Não há associação JPA entre os IDs da coleção e ServicoEntity. Os métodos
+de cadastro e atualização não verificam se esses IDs correspondem a serviços.
+
+Database/Model/ServicoEntity.java
+Tabela servico. idServico Long IDENTITY, nomeServico String @NotNull,
+valorServico BigDecimal @NotNull e @DecimalMin("0.01"), duracaoMinutos
+Integer @NotNull e @Min(1). lasher é @ManyToOne com JoinColumn lasher_id.
+agendamentosList é @OneToMany(mappedBy="servico") e @JsonIgnore.
+O cadastro em ServicoService não preenche lasher. Nome vazio pode passar
+pela restrição @NotNull. Não há precisão/escala explícitas para o valor.
+
+Database/Model/AgendamentosEntity.java
+Tabela agendamento. idAgendamento Long IDENTITY, dataAgendamento
+LocalDateTime @NotNull, nomeServico String @NotNull, valorServico BigDecimal
+@NotNull, duracaoMinutos Integer @NotNull e statusAgendamento enum
+@Enumerated(STRING). cliente, lasher e servico são @ManyToOne com
+JoinColumn cliente_id, lasher_id e servico_id. Não há @NotNull nos vínculos
+nem status. Nome, preço e duração são copiados do serviço ao criar.
+Na edição, esses valores são copiados novamente, inclusive se o serviço
+continuar o mesmo. Não existe registro separado de alterações.
+
+3. RELACIONAMENTOS JPA
+Os três mappedBy correspondem aos nomes dos campos proprietários em
+AgendamentosEntity. As três JoinColumn ficam no lado proprietário.
+Não há @OneToOne ou @ManyToMany declarados. A relação lasher/serviço tem
+duas representações distintas, a coleção de IDs e a FK em servico.
+O código não sincroniza as duas. Definir qual representa a oferta do serviço.
+Sem configuração explícita, @ManyToOne usa EAGER e @OneToMany LAZY por
+padrão JPA. Cascade não foi declarado, e orphanRemoval permanece false.
+Não há exclusão em cascata solicitada nesses mapeamentos. A exclusão física
+de registros referenciados pode falhar por FK, conforme o esquema efetivo.
+LashDtoRequest contém agendamentos e o serviço substitui a lista inversa
+em atualizarLasher. Isso não atualiza o lado proprietário da associação e
+pode deixar o estado em memória incoerente com o banco.
+As consultas que percorrem coleções LAZY fora de uma transação explícita
+dependem do contexto de persistência disponível durante a requisição.
+
+4. DTOs
+Dtos/AgendamentoDtoRequest recebe dataAgendamento e IDs de cliente, lasher
+e serviço, todos @NotNull. Não exige IDs positivos ou data futura no DTO.
+AgendamentoDtoResponse retorna idAgendamento, data, nome, valor, duração,
+status e os três IDs. Não possui validações. O PUT do controller recebe esse
+Response, divergindo da assinatura do serviço, que espera Request e Long.
+
+ClientesDtosRequest recebe nome, email, telefone @NotNull e uma entidade
+AgendamentosEntity opcional. Os três textos podem estar vazios no DTO.
+ClientesDtosResponse retorna id, nome, email, telefone e campo de entidade
+agendamentos, não preenchido pelos métodos do serviço. Remover o campo
+se não for parte do contrato e alinhar as validações de entrada.
+
+LashDtoRequest recebe nome, email e telefone @NotBlank, email @Email,
+idServicos @NotNull, além de listas de AgendamentosEntity e ClientesEntity.
+Não valida elementos ou existência dos IDs. Clientes não é usado pelo
+serviço. LashDtosResponse retorna dados da profissional, IDs de serviços,
+listas de entidades de agendamento e clientes. Apenas listarLasher monta
+clientes a partir dos agendamentos. Os demais métodos deixam o padrão do
+builder, que pode ser nulo para idServicos quando não preenchido.
+O uso de entidades nos DTOs acopla o contrato HTTP ao modelo de persistência.
+
+ServicoDtoRequest recebe nomeServico, valorServico e duracaoMinutos com
+@NotNull. Não aplica as restrições de valor e duração da entidade no DTO.
+ServicoDtoResponse contém ID, nome, valor e duração. O POST retorna a
+entidade diretamente, enquanto listagem e atualização usam o Response.
+
+5. CONTROLLERS E ENDPOINTS
+Status abaixo são os declarados para sucesso, sem confirmação em execução.
+Controller/ClientesController.java
+POST /v1/clientes              201 criarCliente
+GET  /v1/clientes              200 listarClientes
+GET  /v1/clientes/{id}         200 buscarClienteId
+PUT  /v1/clientes/{id}         201 atualizarCliente
+DELETE /v1/clientes/{id}       204 deletarClienteId
+O PUT usa 201 para atualização de registro existente. O serviço não verifica
+email duplicado na atualização. A exclusão não trata vínculos existentes.
+
+Controller/LashController.java
+POST /v1/lasher               201 criarLash
+GET  /v1/lasher               200 listarLashes
+GET  /v1/lasher/{id}          200 buscarIdLash
+PUT  /v1/lasher/{id}          200 atualizarLash
+DELETE /v1/lasher/{id}        204 deletarLash
+As operações chamam LasherService. Cadastro e PUT aceitam listas de entidades
+e IDs sem verificação de existência dos serviços. Exclusão não trata vínculos.
+
+Controller/ServicoController.java
+POST /v1/servicos             201 criarServico
+GET  /v1/servicos             200 listarServico
+GET  /v1/servicos/{id}        200 buscarServicoId
+PUT  /v1/servicos/{id}        201 atualizarServico
+DELETE /v1/servicos/{id}      204 deletarServicoId
+POST retorna entidade. GET por ID retorna Optional, embora o serviço lance
+NotFoundException quando não encontra o ID na consulta inicial. PUT usa 201
+e a verificação de nome duplicado inclui o próprio serviço.
+
+Controller/AgendamentosController.java
+POST /v1/agendamentos         201 criarAgendamento
+GET  /v1/agendamentos/{id}    200 buscarPorId
+PUT  /v1/agendamentos         200 atualizarAgendamento (inconsistente)
+GET  /v1/agendamentos         200 listarAgendamento
+DELETE /v1/agendamentos/{id}  204 deletarAgendamento
+O PUT recebe AgendamentoDtoResponse e chama atualizarAgendamento com um
+argumento. O único método correspondente do serviço exige
+(AgendamentoDtoRequest, Long). Essa chamada não corresponde à assinatura
+e impede a compilação do código examinado. Não há rota de cancelamento.
+
+6. SERVICES E REGRAS DE NEGÓCIO
+Service/ClientesService.java
+criarCliente verifica existsByEmail e salva nome, email e telefone.
+A consulta de duplicidade é exata e não há restrição unique declarada na
+entidade. ListarCliente usa findAll e converte para DTO. buscarClienteId
+lança NotFoundException quando ausente. atualizarCliente busca e altera
+os três campos sem checar duplicidade. deletarClienteId verifica existência
+e exclui fisicamente. Escritas têm @Transactional.
+
+Service/LasherService.java
+criarLash salva nome, telefone, email, idServicos e a lista de agendamentos
+recebida. listarLasher converte registros e deriva clientes dos agendamentos.
+buscarLashId retorna dados e agendamentos. atualizarLasher substitui campos,
+IDs e lista inversa. deletarLash verifica existência e exclui. Não há
+validação explícita da existência dos IDs de serviços. Criação e atualização
+têm @Transactional. A exclusão usa a transação do repositório.
+
+Service/ServicoService.java
+criarServico verifica nome com existsByNomeServicoIgnoreCase e salva nome,
+valor e duração. Não associa profissional. listarServico converte entidades.
+buscaServicoId verifica existência e depois chama findById, retornando Optional.
+deletarServicoId verifica existência e exclui. atualizarServico verifica
+nome antes de buscar o ID e rejeita inclusive o mesmo nome do registro.
+As escritas têm @Transactional. A checagem prévia não equivale a uma
+restrição única no banco.
+
+Service/AgendamentosService.java
+criarAgendamento busca cliente, profissional e serviço, valida associação
+pela coleção de IDs, data não nula e não passada, e chama
+validarDisponibilidade. Salva com PENDENTE e dados históricos do serviço.
+buscarPorId converte os vínculos para IDs. listarAgendamentos chama findAll
+duas vezes quando há registros e lança 404 para lista vazia. Para listagens,
+uma lista vazia com 200 costuma simplificar o contrato.
+atualizarAgendamento recebe Request e ID, busca todos os registros, valida
+associação e data e verifica disponibilidade ignorando o próprio ID.
+Atualiza também nome, preço e duração a partir do serviço atual.
+O bloco de status atribui o valor a ele mesmo e não recebe um novo status.
+deletarAgendamento verifica existência e remove o registro. Escritas têm
+@Transactional. A transação, sozinha, não impede duas criações simultâneas
+de passarem pela consulta de disponibilidade.
+
+Repositories
+ClientesRepository declara existsByEmail. LasherRepository declara
+possuiServico com JPQL MEMBER OF sobre idServicos. ServicoRepository declara
+existsByNomeServicoIgnoreCase e existsByIdServicoAndLasher_IdLasher, este
+último sem uso nos serviços examinados. AgendamentosRepository consulta
+por lasher e status diferente de CANCELADO. Todos estendem JpaRepository.
+
+7. AGENDAMENTOS
+O intervalo é [início, início + duração). Há conflito quando o início
+existente é anterior ao fim novo e o fim existente é posterior ao início
+novo. Assim, horários adjacentes não conflitam. O método exclui o próprio
+agendamento na edição. A consulta desconsidera CANCELADO. Estados
+CONFIRMADO e CONCLUIDO também bloqueiam o intervalo. Registros com status
+nulo podem ficar fora da comparação SQL. A duração nova deve ser positiva;
+uma duração antiga nula pode falhar no cálculo.
+O enum contém PENDENTE, CONFIRMADO, CONCLUIDO e CANCELADO. A criação fixa
+PENDENTE. Não há operação que confirme, conclua ou cancele. A exclusão
+física apaga o registro. A política de transição de estados não foi definida
+no código. LocalDateTime não transporta fuso horário.
+O relacionamento com serviço é validado contra idServicos, que pode divergir
+de servico.lasher_id. Preço e duração são copiados na criação, preservando
+o registro diante de simples alterações no catálogo. Uma edição posterior
+regrava os valores, inclusive quando só o horário muda.
+
+8. SERVIÇOS E VALORES
+O valor usa BigDecimal na entidade e nos DTOs de serviço e agendamento.
+Não há definição explícita de escala monetária ou precisão da coluna.
+Cadastro, edição, consulta e exclusão estão presentes. A associação por
+lasher_id existe na entidade, mas o DTO de serviço não recebe esse ID e o
+serviço não o define. A coleção idServicos da profissional é editável em
+outro fluxo. A política de preço por profissional ou preço global não está
+explicitada. A cópia no agendamento protege o preço contra edição isolada
+do catálogo, com a ressalva da atualização do agendamento descrita acima.
+
+9. ERROS E VALIDAÇÕES
+Exception/NotFoundException e BadRequestException estendem RuntimeException.
+Handler/GlobalExceptionHandler usa @RestControllerAdvice e responde 404 ou
+400 com a mensagem em texto para essas exceções. Não há tratamento explícito
+de MethodArgumentNotValidException ou violações de persistência. O Spring
+pode produzir respostas padrão para esses casos. Os controllers usam @Valid
+nos corpos recebidos. @Valid em um Long sem restrição não exige ID positivo.
+E-mail duplicado é verificado na criação de cliente, sem verificação na edição.
+E-mail de profissional tem @Email no DTO. Não há validação de formato de
+telefone. Conflitos de horário lançam BadRequestException.
+
+10. SEGURANÇA
+Não avaliada. Os itens de autenticação, autorização, perfis, proteção de
+rotas, tratamento de senhas e JWT permanecem sem conclusão neste relatório.
+
+11. TESTES
+src/test/java/com/br/DiegoMeloDevOps/DameLash/DameLashApplicationTests.java
+contém @SpringBootTest e contextLoads vazio. Não foram encontrados testes
+unitários específicos, de controllers, services ou repositories. O teste de
+contexto depende das configurações de inicialização e do banco. Não foi
+executado. Não há evidência de cobertura medida das regras de negócio.
+
+12. DOCUMENTAÇÃO E INFRAESTRUTURA
+HELP.md contém links genéricos do Spring. Documentacao/Projeto-Padrao-
+Arquitetural.excalidraw está presente, sem validação de aderência ao código.
+Não foram encontrados README, configuração Swagger/OpenAPI, Dockerfile ou
+Compose nos arquivos examinados. Não são requisitos presumidos para concluir
+o backend. src/main/resources/application.yaml aponta PostgreSQL local,
+porta 5432, banco damelash, DB_USERNAME e DB_PASSWORD. Hibernate usa
+ddl-auto update, show-sql e format_sql. Não há migrações versionadas
+identificadas. O pom.xml inclui starters JPA, webmvc e validation, driver
+PostgreSQL, Lombok e dependências de teste JPA e webmvc.
+
+13. CHECKLIST FUNCIONAL
+Cada item resume a evidência descrita nas seções anteriores.
+[x] [CONCLUÍDO] F01 Cadastro de cliente com consulta de email existente.
+[x] [CONCLUÍDO] F02 Listagem e busca de cliente por ID.
+[ ] [PARCIAL] F03 Edição de cliente sem checagem de email duplicado.
+[ ] [PARCIAL] F04 Exclusão de cliente sem política para vínculos.
+[ ] [PARCIAL] F05 Validação de nome, email e telefone do cliente.
+[x] [CONCLUÍDO] F06 Cadastro de profissional com validação básica de textos.
+[x] [CONCLUÍDO] F07 Listagem e busca de profissional.
+[ ] [PARCIAL] F08 Edição de profissional com lista inversa recebida.
+[ ] [PARCIAL] F09 Exclusão de profissional sem política para vínculos.
+[ ] [PARCIAL] F10 Associação profissional e serviços por IDs sem validação.
+[x] [CONCLUÍDO] F11 Cadastro de serviço com consulta de nome duplicado.
+[x] [CONCLUÍDO] F12 Listagem e busca de serviço.
+[ ] [CORREÇÃO NECESSÁRIA] F13 Edição de serviço rejeita seu próprio nome.
+[ ] [PARCIAL] F14 Exclusão de serviço sem política para vínculos.
+[ ] [PARCIAL] F15 Associação JPA de serviço à profissional sem preenchimento.
+[ ] [PARCIAL] F16 Validação de nome, valor e duração no DTO de serviço.
+[x] [CONCLUÍDO] F17 Criação de agendamento com vínculos e data futura.
+[x] [CONCLUÍDO] F18 Cálculo de sobreposição e horários adjacentes.
+[x] [CONCLUÍDO] F19 Exclusão do próprio ID na validação de horário.
+[x] [CONCLUÍDO] F20 Busca de agendamento por ID.
+[ ] [PARCIAL] F21 Listagem de agendamentos com consulta duplicada e 404 vazio.
+[ ] [CORREÇÃO NECESSÁRIA] F22 PUT de agendamento incompatível com o serviço.
+[ ] [PENDENTE] F23 Cancelamento por operação própria.
+[ ] [PENDENTE] F24 Transições de confirmação e conclusão.
+[ ] [PARCIAL] F25 Exclusão física sem política de preservação histórica.
+[x] [CONCLUÍDO] F26 Cópia de preço, nome e duração na criação.
+[ ] [PARCIAL] F27 Preservação desses dados ao editar agendamento.
+[ ] [PENDENTE] F28 Garantia de disponibilidade em criações simultâneas.
+[ ] [PARCIAL] F29 Tratamento uniforme de erros de validação e persistência.
+[ ] [PARCIAL] F30 Teste de contexto sem verificação de regras de negócio.
+[ ] [PENDENTE] F31 Testes específicos de services, controllers e repositories.
+[ ] [PARCIAL] F32 Documentação de execução e configuração específica do projeto.
+[ ] [PENDENTE] F33 Migrações versionadas do banco.
+
+14. PRIORIZAÇÃO
+CRÍTICA
+F22 Corrigir a assinatura do PUT para permitir compilação. F28 Definir
+garantia transacional de disponibilidade diante de requisições simultâneas.
+F10/F15 Unificar a associação entre profissional e serviço e validar vínculos.
+ALTA
+F13 Corrigir a verificação de nome duplicado na edição. F23/F24/F25/F27
+Definir cancelamento, transições e política de histórico. F03/F05/F16
+Completar validações de entrada e duplicidade de clientes. F04/F09/F14
+Definir comportamento de exclusão para registros referenciados.
+MÉDIA
+F08/F21/F29 Corrigir contratos de DTO, consulta duplicada e respostas de erro.
+F30/F31 Criar testes das regras e dos contratos HTTP. F32/F33 Documentar
+execução e estabelecer migrações conforme o ambiente de implantação.
+BAIXA
+Avaliar documentação OpenAPI e contêineres se forem úteis à equipe.
+Não há evidência de necessidade para tornar esses recursos obrigatórios.
+
+15. ROADMAP
+1. Corrigir a chamada do PUT e verificar compilação em ambiente apropriado.
+2. Definir a fonte da associação profissional/serviço, ajustar a integridade
+   e estabelecer política de exclusão para registros vinculados.
+3. Finalizar estados, cancelamento, histórico e concorrência de agendamento.
+4. Alinhar DTOs, validações e respostas HTTP. Corrigir duplicidade na edição.
+5. Cobrir criação, edição, conflitos, cancelamento e vínculos com testes de
+   serviço, persistência e HTTP. Executar a suíte com banco de teste.
+6. Documentar configuração e migrações. Avaliar ferramentas adicionais
+   conforme a necessidade real de implantação.
+
+16. RESUMO FINAL
+Contagem de funcionalidades do checklist da seção 13.
+Concluídas na leitura estática 11
+Parciais 15
+Pendentes 5
+Correções necessárias 2
+Não aplicáveis 0
+Total 33
+Os estados concluídos indicam coerência na leitura estática, condicionada
+à correção do erro de compilação e à verificação por execução.
+Principais problemas
+PUT de agendamento incompatível, associação de serviços duplicada,
+ausência de cancelamento, edição que rejeita o próprio nome de serviço,
+histórico regravado na edição e ausência de garantia contra concorrência.
+Próxima tarefa recomendada
+Corrigir o contrato do PUT de agendamento e verificar a compilação.
+Para considerar o backend concluído
+Resolver as inconsistências críticas, finalizar regras de agendamento e
+vínculos, validar contratos de entrada e saída, testar os fluxos com banco
+e documentar a execução. A avaliação de segurança permanece fora deste
+levantamento e exige avaliação separada para conclusão nessa dimensão.

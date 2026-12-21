@@ -71,8 +71,7 @@ public class AgendamentosService {
                     inicioExistente.isBefore(novoFim) && fimExistente.isAfter(novoInicio);
 
             if (existeConflito) {
-                throw new BadRequestException(
-                        "A Lasher Já possui um agendamento neste Horário, por favor agende outro");
+                throw new BadRequestException("A Lasher Já possui um agendamento neste Horário, por favor agende outro");
             }
         }
     }
@@ -93,9 +92,8 @@ public class AgendamentosService {
 
         // verificar se a lasher que está sendo agendada tem aquele serviço
         // se o retorno do metodo que verifica se a lasher tem aquele serviço retornar false
-        if (!lasherRepository.possuiServico(
-                agendamentoDtoRequest.getIdLasher(),
-                agendamentoDtoRequest.getIdServico())) {
+        if (!lasherRepository.existsByIdLasherAndServico_IdServico(
+                agendamentoDtoRequest.getIdLasher(), agendamentoDtoRequest.getIdServico())) {
 
             throw new BadRequestException(
                     "A lasher não possui este serviço! Por favor, escolha outra lasher para te atender!"
@@ -194,7 +192,7 @@ public class AgendamentosService {
                         "Id " + agendamentoDtoRequest.getIdServico() + " Não Encontrado!"));
 
         // verifica se a lasher possui este serviço
-        if (!lasherRepository.possuiServico(
+        if (!lasherRepository.existsByIdLasherAndServico_IdServico(
                 agendamentoDtoRequest.getIdLasher(),
                     agendamentoDtoRequest.getIdServico())) {
             throw new BadRequestException("Lasher não possui este serviço!");

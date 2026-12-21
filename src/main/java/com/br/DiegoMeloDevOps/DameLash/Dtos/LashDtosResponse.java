@@ -25,9 +25,7 @@ public class LashDtosResponse {
     private String nome;
     private String email;
     private String telefone;
-    private List<Long> idServicos = new ArrayList<>();
-    // eles podem ter mais de 1 agendamento e mais de 1 cliente
-    // ent retornamos uma lista do tipo ArrayList
+    private Long idServico;
     @Builder.Default
     private List<AgendamentosEntity> agendamentos = new ArrayList<>();
     @Builder.Default

@@ -30,7 +30,7 @@ public class LashDtoRequest {
     @NotBlank(message = "O campo Telefone não pode ficar vazio!")
     private String telefone;
     @NotNull
-    private List<Long> idServicos = new ArrayList<>();
+    private Long idServico;
     // aqui podemos deixar null pois , ao criar não sabemos seus agendamentos e nem seus clientes
     private List<AgendamentosEntity> agendamentos = new ArrayList<>();
     private List<ClientesEntity> clientes = new ArrayList<>();
