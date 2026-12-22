@@ -25,19 +25,26 @@ public class ServicoService {
     // o metodo save precisa de uma entity , entao iremos retornar para o banco de dados a entity
     // porem com os valores do servicoRequest
     @Transactional
-    public ServicoEntity criarServico(ServicoDtoRequest servicoDtoRequest) throws BadRequestException{
+    public ServicoDtoResponse criarServico(ServicoDtoRequest servicoDtoRequest) throws BadRequestException{
+
+        ServicoEntity servico = new ServicoEntity();
 
         if (servicoRepository.existsByNomeServicoIgnoreCase(servicoDtoRequest.getNomeServico())){
             throw new BadRequestException("Serviço já existe");
         }
 
-        // salvando no banco
-        return servicoRepository.save(ServicoEntity.builder()
-                        .nomeServico(servicoDtoRequest.getNomeServico())
-                        .valorServico(servicoDtoRequest.getValorServico())
-                        .duracaoMinutos(servicoDtoRequest.getDuracaoMinutos())
-                .build());
+        servico.setNomeServico(servicoDtoRequest.getNomeServico());
+        servico.setDuracaoMinutos(servicoDtoRequest.getDuracaoMinutos());
+        servico.setValorServico(servicoDtoRequest.getValorServico());
 
+        servicoRepository.save(servico);
+
+        return ServicoDtoResponse.builder()
+                .idServico(servico.getIdServico())
+                .nomeServico(servico.getNomeServico())
+                .valorServico(servico.getValorServico())
+                .duracaoMinutos(servico.getDuracaoMinutos())
+                .build();
     }
 
     // retorna uma lista do tipo Servico entity,

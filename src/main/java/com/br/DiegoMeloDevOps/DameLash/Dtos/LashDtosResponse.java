@@ -26,9 +26,6 @@ public class LashDtosResponse {
     private String email;
     private String telefone;
     private Long idServico;
-    @Builder.Default
-    private List<AgendamentosEntity> agendamentos = new ArrayList<>();
-    @Builder.Default
-    private List<ClientesEntity> clientes = new ArrayList<>();
+
 
 }

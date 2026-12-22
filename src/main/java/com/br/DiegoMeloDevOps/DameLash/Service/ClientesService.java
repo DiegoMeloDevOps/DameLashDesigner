@@ -26,7 +26,7 @@ public class ClientesService {
     @Transactional
     public ClientesDtosResponse criarCliente(ClientesDtosRequest clientesDtosRequest) throws NotFoundException{
 
-        if (clientesRepository.existsByEmail(clientesDtosRequest.getEmail())){
+        if (clientesRepository.existsByEmailIgnoreCase(clientesDtosRequest.getEmail())){
             throw new BadRequestException("Cadastro Já existe!");
         }
 
@@ -80,6 +80,12 @@ public class ClientesService {
 
             ClientesEntity cliente = clientesRepository.findById(id)
                     .orElseThrow(()-> new NotFoundException("Id "+id+" Não encontrado!"));
+
+            // verifica se n tem outro cliente( id cliente) usando este email
+            if (clientesRepository.existsByEmailAndIdClienteNot(clientesDtosRequest.getEmail(), id)){
+                throw new BadRequestException("E-mail já cadastrado!");
+            }
+
 
             cliente.setNome(clientesDtosRequest.getNome());
             cliente.setEmail(clientesDtosRequest.getEmail());

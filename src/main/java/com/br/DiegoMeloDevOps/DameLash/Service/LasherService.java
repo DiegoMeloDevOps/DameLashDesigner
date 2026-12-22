@@ -46,7 +46,6 @@ public class LasherService {
                 .telefone(salvo.getTelefone())
                 .email(salvo.getEmail())
                 .idServico(salvo.getServico().getIdServico())
-                .agendamentos(salvo.getAgendamentosList())
                 .build();
     }
 
@@ -61,13 +60,6 @@ public class LasherService {
                 .telefone(lasherEntity.getTelefone())
                 .email(lasherEntity.getEmail())
                 .idServico(lasherEntity.getServico().getIdServico())
-                .agendamentos(lasherEntity.getAgendamentosList())
-                .clientes(
-                        lasherEntity.getAgendamentosList().stream().map(AgendamentosEntity::getCliente)
-                                .filter(Objects::nonNull)
-                                .distinct()
-                                .toList()
-                )
                 .build())
                 .toList();
 
@@ -101,7 +93,6 @@ public class LasherService {
                 .telefone(atualizado.getTelefone())
                 .email(atualizado.getEmail())
                 .idServico(atualizado.getServico().getIdServico())
-                .agendamentos(atualizado.getAgendamentosList())
                 .build();
     }
 
@@ -115,7 +106,6 @@ public class LasherService {
                 .telefone(lasher.getTelefone())
                 .email(lasher.getEmail())
                 .idServico(lasher.getServico().getIdServico())
-                .agendamentos(lasher.getAgendamentosList())
                 .build();
 
     }

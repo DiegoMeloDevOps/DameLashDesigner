@@ -27,7 +27,9 @@ public class LasherEntity {
     @NotBlank
     private String nome;
     @NotBlank
-    @Email
+    @Email(message = "Formato de Email Inválido!")
+    // evitar duplicidade de email, impedir colunas com o mesmo valor de email
+    @Column( nullable = false, unique = true)
     private String email;
     @NotBlank
     private String telefone;

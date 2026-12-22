@@ -1,6 +1,6 @@
 package com.br.DiegoMeloDevOps.DameLash.Controller;
 
-import com.br.DiegoMeloDevOps.DameLash.Database.Model.ServicoEntity;
+
 import com.br.DiegoMeloDevOps.DameLash.Dtos.ServicoDtoRequest;
 import com.br.DiegoMeloDevOps.DameLash.Dtos.ServicoDtoResponse;
 import com.br.DiegoMeloDevOps.DameLash.Exception.NotFoundException;
@@ -25,7 +25,7 @@ public class ServicoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ServicoEntity criarServico(@Valid @RequestBody ServicoDtoRequest servicoDtoRequest){
+    public ServicoDtoResponse criarServico(@Valid @RequestBody ServicoDtoRequest servicoDtoRequest){
         return servicoService.criarServico(servicoDtoRequest);
     }
 
@@ -50,7 +50,7 @@ public class ServicoController {
     }
 
     @PutMapping("/{id}")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.OK)
     public ServicoDtoResponse atualizarServico(@Valid @RequestBody ServicoDtoRequest servicoDtoRequest,@PathVariable Long id) throws NotFoundException {
        return servicoService.atualizarServico(servicoDtoRequest,id);
     }

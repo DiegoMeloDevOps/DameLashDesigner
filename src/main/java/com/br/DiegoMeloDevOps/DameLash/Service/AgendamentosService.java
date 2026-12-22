@@ -280,4 +280,79 @@ public class AgendamentosService {
 
     }
 
+    @Transactional
+    public AgendamentoDtoResponse cancelarAgendamento(Long id) {
+
+        AgendamentosEntity agendamento = agendamentosRepository.findById(id)
+                .orElseThrow(() ->
+                        new NotFoundException("Agendamento não encontrado!"));
+
+        if (agendamento.getStatusAgendamento() == StatusAgendamento.CANCELADO) {
+            return buscarPorId(id);
+        }
+
+        if (agendamento.getStatusAgendamento() != StatusAgendamento.PENDENTE
+                && agendamento.getStatusAgendamento() != StatusAgendamento.CONFIRMADO) {
+
+            throw new BadRequestException(
+                    "Este agendamento não pode ser cancelado!");
+        }
+
+        agendamento.setStatusAgendamento(StatusAgendamento.CANCELADO);
+
+        agendamentosRepository.save(agendamento);
+
+        return buscarPorId(id);
+    }
+
+    @Transactional
+    public AgendamentoDtoResponse confirmarAgendamento(Long id) {
+
+        AgendamentosEntity agendamento = agendamentosRepository.findById(id)
+                .orElseThrow(() ->
+                        new NotFoundException("Agendamento não encontrado!"));
+
+        if (agendamento.getStatusAgendamento() != StatusAgendamento.PENDENTE) {
+            throw new BadRequestException(
+                    "Somente agendamentos pendentes podem ser confirmados!");
+        }
+
+        agendamento.setStatusAgendamento(StatusAgendamento.CONFIRMADO);
+
+        agendamentosRepository.save(agendamento);
+
+        return buscarPorId(id);
+    }
+
+    @Transactional
+    public AgendamentoDtoResponse concluirAgendamento(Long id){
+
+        AgendamentosEntity agendamentos = agendamentosRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Id "+id+" Não Encontrado!"));
+
+        if (agendamentos.getStatusAgendamento() != StatusAgendamento.CONFIRMADO){
+            throw new BadRequestException("Somente Agendamentos Confirmados podem ser Concluidos!");
+        }
+
+        agendamentos.setStatusAgendamento(StatusAgendamento.CONCLUIDO);
+
+        agendamentosRepository.save(agendamentos);
+
+        return AgendamentoDtoResponse.builder()
+                .idAgendamento(agendamentos.getIdAgendamento())
+                .idAgendamento(agendamentos.getIdAgendamento())
+                .idCliente(agendamentos.getCliente().getIdCliente())
+                .idLasher(agendamentos.getLasher().getIdLasher())
+                .idServico(agendamentos.getServico().getIdServico())
+                .statusAgendamento(agendamentos.getStatusAgendamento())
+                .nomeServico(agendamentos.getNomeServico())
+                .dataAgendamento(agendamentos.getDataAgendamento())
+                .valorServico(agendamentos.getValorServico())
+                .duracaoMinutos(agendamentos.getDuracaoMinutos())
+                .build();
+
+
+    }
+
+
 }

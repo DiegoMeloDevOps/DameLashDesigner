@@ -57,6 +57,31 @@ public class AgendamentosController {
         agendamentosService.deletarAgendamento(id);
     }
 
+    @PatchMapping("/{id}/cancelar")
+    @ResponseStatus(HttpStatus.OK)
+    public AgendamentoDtoResponse cancelarAgendamento(
+            @PathVariable Long id) {
+
+        return agendamentosService.cancelarAgendamento(id);
+    }
+
+    @PatchMapping("/{id}/confirmar")
+    @ResponseStatus(HttpStatus.OK)
+    public AgendamentoDtoResponse confirmarAgendamento(@PathVariable Long id) {
+
+        return agendamentosService.confirmarAgendamento(id);
+    }
+
+    @PatchMapping("/{id}/concluir")
+    @ResponseStatus(HttpStatus.OK)
+    public AgendamentoDtoResponse concluirAgendamento(@PathVariable Long id) {
+
+        return agendamentosService.concluirAgendamento(id);
+    }
+
+
+
+
 
 
 
